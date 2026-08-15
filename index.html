@@ -246,6 +246,20 @@ footer{background:#061d3b}
 <select><option>New South Wales</option><option>Victoria</option><option>Queensland</option></select>
 <button class="btn primary" onclick="filterParts()">Search Parts</button>
 </div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+  <input
+    id="vinInput"
+    type="text"
+    maxlength="17"
+    placeholder="Enter 17-character VIN"
+    style="flex:1;min-width:260px;"
+  >
+  <button
+    class="btn primary"
+    onclick="decodeVIN(document.getElementById('vinInput').value)">
+    Find My Vehicle
+  </button>
+</div>
 <div class="notice">V7 prototype: seller inventory, buyer requests, wanted-parts board and automatic Smart Match are included. Demo data stays in this browser.</div>
 <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
   <button class="btn primary" onclick="goParts()">Browse Marketplace</button>
@@ -687,6 +701,37 @@ function editPart(id){
 
 render();
 renderWanted();
+</script>
+  <script>
+function decodeVIN(vin) {
+  vin = vin.trim().toUpperCase();
+
+  if (vin.length !== 17) {
+    alert("VIN must be exactly 17 characters.");
+    return;
+  }
+
+  fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" +
+        encodeURIComponent(vin) + "?format=json")
+    .then(response => response.json())
+    .then(data => {
+      const car = data.Results[0];
+
+      const make = car.Make || "Unknown";
+      const model = car.Model || "Unknown";
+      const year = car.ModelYear || "Unknown";
+
+      alert(
+        "Vehicle found:\n\n" +
+        "Make: " + make + "\n" +
+        "Model: " + model + "\n" +
+        "Year: " + year
+      );
+    })
+    .catch(() => {
+      alert("Could not decode VIN. Please try again.");
+    });
+}
 </script>
 </body>
 </html>
