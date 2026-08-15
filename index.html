@@ -233,6 +233,54 @@ footer{background:#061d3b}
 .match-chip{display:inline-block;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:900;background:#e7f2ff;color:#0b315d}.match-chip.exact{background:#e8f8ee;color:#166534}.match-chip.verify{background:#fff4e6;color:#9a5800}
 @media(max-width:700px){.vehicle-hero{grid-template-columns:1fr}.vehicle-specs{grid-template-columns:1fr 1fr}}
 
+
+.vehicle-category-box{
+  margin-top:18px;background:#fff;border:1px solid #e4e8ee;border-radius:14px;padding:15px;
+  box-shadow:0 4px 14px rgba(15,23,42,.05)
+}
+.vehicle-category-title{font-size:13px;font-weight:900;color:#061d3b;margin-bottom:10px}
+.vehicle-category-options{display:flex;gap:8px;flex-wrap:wrap}
+.vehicle-cat{
+  border:1px solid #d8dee6;background:#fff;color:#374151;border-radius:999px;
+  padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer
+}
+.vehicle-cat.active{background:#f2b51d;border-color:#f2b51d;color:#061d3b}
+@media(max-width:600px){
+  .vehicle-category-box{padding:12px}
+  .vehicle-cat{padding:7px 10px;font-size:10px}
+}
+
+
+/* V14 inline VIN result panel */
+.vehicle-page{
+  display:none;
+  padding:0;
+  margin-top:16px;
+  opacity:0;
+  transform:translateY(-8px);
+}
+.vehicle-page.active{
+  display:block;
+  animation:vinReveal .28s ease forwards;
+}
+@keyframes vinReveal{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.vehicle-page .container{width:100%;margin:0}
+.vehicle-hero{
+  border-radius:16px;
+  box-shadow:0 14px 32px rgba(6,29,59,.12);
+}
+
+
+.donor-vin-box{background:#f7f9fc;border:1px solid #dfe6ee;border-radius:14px;padding:14px;margin-bottom:14px}
+.donor-vin-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.donor-vin-head strong{color:#061d3b;font-size:13px}.donor-vin-head span{font-size:10px;color:#6b7280}
+.donor-vin-row{display:flex;gap:8px;flex-wrap:wrap}.donor-vin-row input{flex:1;min-width:230px}
+.donor-result{display:none;margin-top:10px;background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:11px}.donor-result.active{display:block}
+.donor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.donor-grid label{font-size:10px;font-weight:800;color:#6b7280}.donor-grid input{width:100%;margin-top:4px}
+@media(max-width:650px){.donor-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -258,6 +306,49 @@ footer{background:#061d3b}
 <input id="vinInput" maxlength="17" placeholder="Enter 17-character VIN" style="flex:1;min-width:260px;border:1px solid #e5e7eb;border-radius:10px;padding:12px 13px">
 <button class="btn primary" onclick="decodeVINToVehiclePage()">Find My Vehicle</button>
 </div>
+<div id="vehiclePage" class="vehicle-page">
+<div class="container">
+<div class="vehicle-hero">
+<div>
+<div style="display:inline-block;background:#f2b51d;color:#061d3b;font-weight:900;border-radius:999px;padding:6px 10px;font-size:11px;margin-bottom:10px">MY VEHICLE</div>
+<h2 id="vehicleTitle" style="margin:0 0 8px;font-size:30px">Vehicle identified</h2>
+<p id="vehicleSubtitle" style="color:#c7d4e3">Review the decoded vehicle details before relying on fitment.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+<button class="btn primary" onclick="editVehicleDetails()">Edit Vehicle Details</button>
+<button class="btn secondary" onclick="backToMarketplace()">Back to Marketplace</button>
+</div>
+</div>
+<div class="vehicle-specs">
+<div class="vehicle-spec"><span>Make</span><strong id="vMake">—</strong></div>
+<div class="vehicle-spec"><span>Model</span><strong id="vModel">—</strong></div>
+<div class="vehicle-spec"><span>Year</span><strong id="vYear">—</strong></div>
+<div class="vehicle-spec"><span>Series</span><strong id="vSeries">—</strong></div>
+<div class="vehicle-spec"><span>Engine</span><strong id="vEngine">—</strong></div>
+<div class="vehicle-spec"><span>Transmission</span><strong id="vTransmission">—</strong></div>
+<div class="vehicle-spec" style="grid-column:1/-1"><span>VIN</span><strong id="vVin">—</strong></div>
+</div>
+</div>
+
+<div class="vehicle-category-box">
+  <div class="vehicle-category-title">What part are you looking for?</div>
+  <div class="vehicle-category-options">
+    <button class="vehicle-cat active" data-cat="all" onclick="filterVehicleCategory('all',this)">All Parts</button>
+    <button class="vehicle-cat" data-cat="Engine" onclick="filterVehicleCategory('Engine',this)">Engine</button>
+    <button class="vehicle-cat" data-cat="Gearbox" onclick="filterVehicleCategory('Gearbox',this)">Gearbox</button>
+    <button class="vehicle-cat" data-cat="Body" onclick="filterVehicleCategory('Body',this)">Door / Body</button>
+    <button class="vehicle-cat" data-cat="Electrical" onclick="filterVehicleCategory('Electrical',this)">Electrical</button>
+    <button class="vehicle-cat" data-cat="Suspension" onclick="filterVehicleCategory('Suspension',this)">Suspension</button>
+    <button class="vehicle-cat" data-cat="Brakes" onclick="filterVehicleCategory('Brakes',this)">Brakes</button>
+    <button class="vehicle-cat" data-cat="Other" onclick="filterVehicleCategory('Other',this)">Other</button>
+  </div>
+</div>
+
+<div class="head" style="margin-top:22px"><div><h2>Compatible Parts</h2><p>Best matches for this vehicle based on available listing data.</p></div></div>
+<div class="grid" id="vehicleParts"></div>
+<div class="empty" id="vehicleNoParts">No strong matches are listed yet. Post a Wanted Part and let sellers respond.</div>
+</div>
+</div>
+
 <div class="notice">V7 prototype: seller inventory, buyer requests, wanted-parts board and automatic Smart Match are included. Demo data stays in this browser.</div>
 <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
   <button class="btn primary" onclick="goParts()">Browse Marketplace</button>
@@ -280,6 +371,8 @@ footer{background:#061d3b}
 </div></section>
 
 
+
+
 <section id="wantedSection" style="padding-top:8px">
   <div class="container">
     <div class="head">
@@ -295,33 +388,7 @@ footer{background:#061d3b}
 </section>
 
 
-<section id="vehiclePage" class="vehicle-page">
-<div class="container">
-<div class="vehicle-hero">
-<div>
-<div style="display:inline-block;background:#f2b51d;color:#061d3b;font-weight:900;border-radius:999px;padding:6px 10px;font-size:11px;margin-bottom:10px">MY VEHICLE</div>
-<h2 id="vehicleTitle" style="margin:0 0 8px;font-size:30px">Vehicle identified</h2>
-<p id="vehicleSubtitle" style="color:#c7d4e3">Review the decoded vehicle details before relying on fitment.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-<button class="btn primary" onclick="editVehicleDetails()">Edit Vehicle Details</button>
-<button class="btn secondary" onclick="backToMarketplace()">Back to Marketplace</button>
-</div>
-</div>
-<div class="vehicle-specs">
-<div class="vehicle-spec"><span>Make</span><strong id="vMake">—</strong></div>
-<div class="vehicle-spec"><span>Model</span><strong id="vModel">—</strong></div>
-<div class="vehicle-spec"><span>Year</span><strong id="vYear">—</strong></div>
-<div class="vehicle-spec"><span>Series</span><strong id="vSeries">—</strong></div>
-<div class="vehicle-spec"><span>Engine</span><strong id="vEngine">—</strong></div>
-<div class="vehicle-spec"><span>Transmission</span><strong id="vTransmission">—</strong></div>
-<div class="vehicle-spec" style="grid-column:1/-1"><span>VIN</span><strong id="vVin">—</strong></div>
-</div>
-</div>
-<div class="head" style="margin-top:28px"><div><h2>Compatible Parts</h2><p>Best matches for this vehicle based on available listing data.</p></div></div>
-<div class="grid" id="vehicleParts"></div>
-<div class="empty" id="vehicleNoParts">No strong matches are listed yet. Post a Wanted Part and let sellers respond.</div>
-</div>
-</section>
+
 
 <footer><div class="container"><strong style="color:white">Part Rig</strong> — Heavy Truck Parts Marketplace • Built for the Australian heavy vehicle industry</div></footer>
 
@@ -330,6 +397,26 @@ footer{background:#061d3b}
 <h2>List a truck part</h2>
 <p class="small">Seller inventory form — designed for wreckers, dismantlers and truck parts suppliers.</p>
 <form id="sellerForm" onsubmit="addPart(event)">
+
+<div class="donor-vin-box">
+ <div class="donor-vin-head"><strong>Donor Truck VIN</strong><span>Recommended for better Smart Match results</span></div>
+ <div class="donor-vin-row">
+  <input class="input" id="sellerVin" maxlength="17" placeholder="Enter donor vehicle 17-character VIN">
+  <button type="button" class="btn primary" onclick="decodeSellerVIN()">Identify Donor Truck</button>
+ </div>
+ <div id="donorResult" class="donor-result">
+  <div class="donor-grid">
+   <div><label>Make</label><input class="input" id="donorMake"></div>
+   <div><label>Model</label><input class="input" id="donorModel"></div>
+   <div><label>Year</label><input class="input" id="donorYear"></div>
+   <div><label>Series</label><input class="input" id="donorSeries"></div>
+   <div><label>Engine</label><input class="input" id="donorEngine"></div>
+   <div><label>Transmission</label><input class="input" id="donorTransmission"></div>
+  </div>
+  <div class="small" style="margin-top:8px">Review and correct these details before publishing. VIN decoding may be incomplete for some Australian heavy vehicles.</div>
+ </div>
+</div>
+
 <div class="formgrid">
 <div class="full"><label class="label">Photos</label><div class="drop">📷 Upload part photos<br><span class="small">Photo upload will connect to cloud storage in production.</span></div></div>
 <div class="full"><label class="label">Part title</label><input class="input" id="title" required placeholder="e.g. Volvo FH I-Shift Gearbox"></div>
@@ -730,6 +817,7 @@ render();
 renderWanted();
 
 let currentVehicle=null;
+let currentVehicleCategory='all';
 function setVF(id,v){document.getElementById(id).textContent=(v&&String(v).trim())?v:"Not available";}
 function vehiclePartScore(p,v){
  let s=0, pm=String(p.make||"").toLowerCase(), pmo=String(p.model||"").toLowerCase(), py=String(p.year||""), pc=String(p.compat||"").toLowerCase();
@@ -743,7 +831,20 @@ function vehiclePartScore(p,v){
 }
 function renderVehicleParts(v){
  const box=document.getElementById("vehicleParts"), empty=document.getElementById("vehicleNoParts"); box.innerHTML="";
- const ranked=parts.filter(p=>!p.sold).map(p=>({p,score:vehiclePartScore(p,v)})).filter(x=>x.score>=35).sort((a,b)=>b.score-a.score);
+ const ranked=parts
+   .filter(p=>!p.sold)
+   .map(p=>({p,score:vehiclePartScore(p,v)}))
+   .filter(x=>x.score>=35)
+   .filter(x=>{
+     if(currentVehicleCategory==="all") return true;
+     const c=String(x.p.category||"").toLowerCase();
+     const title=String(x.p.title||"").toLowerCase();
+     const wanted=currentVehicleCategory.toLowerCase();
+     if(wanted==="body") return c.includes("body")||c.includes("cab")||title.includes("door")||title.includes("panel");
+     if(wanted==="other") return !["engine","gearbox","body","cab","electrical","suspension","brake"].some(k=>c.includes(k));
+     return c.includes(wanted)||title.includes(wanted);
+   })
+   .sort((a,b)=>b.score-a.score);
  empty.style.display=ranked.length?"none":"block";
  ranked.forEach(({p,score})=>{
    const cls=score>=80?"exact":score<50?"verify":"", label=score>=80?"Exact Match":score>=50?"Compatible":"Verify Fitment";
@@ -752,11 +853,21 @@ function renderVehicleParts(v){
    box.appendChild(el);
  });
 }
+
+function filterVehicleCategory(category,btn){
+ currentVehicleCategory=category;
+ document.querySelectorAll(".vehicle-cat").forEach(b=>b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
+ if(currentVehicle) renderVehicleParts(currentVehicle);
+}
+
 function showVehiclePage(v){
  currentVehicle=v;
+ currentVehicleCategory='all';
+ document.querySelectorAll('.vehicle-cat').forEach((b,i)=>b.classList.toggle('active',i===0));
  document.getElementById("vehicleTitle").textContent=[v.year,v.make,v.model].filter(Boolean).join(" ")||"Vehicle identified";
  setVF("vMake",v.make);setVF("vModel",v.model);setVF("vYear",v.year);setVF("vSeries",v.series);setVF("vEngine",v.engine);setVF("vTransmission",v.transmission);setVF("vVin",v.vin);
- renderVehicleParts(v);document.getElementById("vehiclePage").classList.add("active");document.getElementById("vehiclePage").scrollIntoView({behavior:"smooth"});
+ renderVehicleParts(v);document.getElementById("vehiclePage").classList.add("active");
 }
 async function decodeVINToVehiclePage(){
  const vin=document.getElementById("vinInput").value.trim().toUpperCase();
@@ -778,6 +889,24 @@ function editVehicleDetails(){
  showVehiclePage(currentVehicle);
 }
 function backToMarketplace(){document.getElementById("vehiclePage").classList.remove("active");document.getElementById("parts").scrollIntoView({behavior:"smooth"});}
+
+
+async function decodeSellerVIN(){
+ const vin=document.getElementById("sellerVin").value.trim().toUpperCase();
+ if(vin.length!==17){alert("Donor VIN must be exactly 17 characters.");return;}
+ try{
+  const r=await fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/"+encodeURIComponent(vin)+"?format=json");
+  const d=await r.json(),c=d.Results?.[0]||{};
+  donorMake.value=c.Make||"";donorModel.value=c.Model||"";donorYear.value=c.ModelYear||"";
+  donorSeries.value=c.Series||c.Trim||"";
+  donorEngine.value=[c.EngineModel,c.DisplacementL?c.DisplacementL+"L":"",c.FuelTypePrimary].filter(Boolean).join(" • ");
+  donorTransmission.value=c.TransmissionStyle||"";
+  donorResult.classList.add("active");
+ }catch(e){
+  donorResult.classList.add("active");
+  alert("VIN details could not be fully decoded. Enter or correct the donor vehicle details manually.");
+ }
+}
 
 </script>
 </body>
